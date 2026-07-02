@@ -1,9 +1,10 @@
 import express from "express"
 import mysql from "mysql2"
-
+import cors from "cors"
 
 const app = express();
 app.use(express.json())
+app.use(cors())
 
 const db = mysql.createConnection({
     host : "localhost",
@@ -23,10 +24,11 @@ app.get("/books",(req,res)=>{
     })
 })
 app.post("/books",(req,res)=>{
-    const q = "insert into books (`title`,`desc`,`cover`) values (?)";
+    const q = "insert into books (`title`,`desc`,`price`,`cover`) values (?)";
     const values =[
         req.body.title,
         req.body.desc,
+        req.body.price,
         req.body.cover,
     ];
     db.query(q,[values],(err,data)=>{
@@ -37,6 +39,33 @@ app.post("/books",(req,res)=>{
     })
 })
 
+app.delete("/books/:id",(req,res)=>{
+    const id = req.params.id;
+    const q = "delete from books where id = ?";
+    db.query(q,[id],(err,data)=>{
+        if(err){
+            return res.json(err);
+        }
+        return res.json("Book has been deleted successfully");
+    }) 
+})
+
+app.put("/books/:id",(req,res)=>{
+    const id = req.params.id;
+    const q = "UPDATE books SET `title`=?,`desc`=?,`price`=?,`cover`=? WHERE id = ?";
+    const values =[
+        req.body.title,
+        req.body.desc,
+        req.body.price,
+        req.body.cover,
+    ];
+    db.query(q,[...values,id],(err,data)=>{
+        if(err){
+            return res.json(err);
+        }
+        return res.json("Book has been updated successfully");
+    }) 
+})
 
 app.listen(8800,()=>{
     console.log("Connected to backend");
